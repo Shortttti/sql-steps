@@ -188,6 +188,10 @@ input.t.good{border-color:#22c55e!important;background:#0f3a24!important}input.t
 .e1{background:#2f80ff}.e2{background:#ff7a45;animation-delay:.2s!important}.e3{background:#22c55e;animation-delay:.4s!important}
 
 .ap{max-width:100%}.ap code{white-space:nowrap;max-width:100%;overflow-x:auto;display:block}
+
+.fbfab{position:fixed;bottom:18px;left:18px;z-index:40;border:0;border-radius:30px;background:#7c5cff;color:#fff;font-weight:700;padding:10px 18px;min-height:46px;box-shadow:0 6px 20px rgba(124,92,255,.4)}
+.fbox .rate{display:flex;gap:6px;justify-content:center;margin:10px 0}.rate button{font-size:28px;border:2px solid var(--line);background:var(--bg);border-radius:14px;width:54px;height:54px;padding:0}.rate button.on{border-color:#7c5cff;background:color-mix(in srgb,#7c5cff 15%,var(--card));transform:scale(1.1)}
+.fin{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card);color:var(--ink);margin-top:8px}textarea.fin{min-height:110px;resize:vertical}
 </style>
 </head>
 <body>
@@ -1055,6 +1059,25 @@ function SYNC(){const d=document.createElement('div');d.className='modal';d.inne
  d.querySelector('#scp').onclick=async()=>{const t=d.querySelector('#sx');t.select();try{await navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}d.querySelector('#scp').textContent='✓ انتسخ'};
  d.querySelector('#sim').onclick=()=>{try{importCode(d.querySelector('#si').value);d.querySelector('#sm').innerHTML='<div class="say2 good">✓ انتقل التقدم!</div>';d.querySelector('#sx').value=exportCode();hud();setTimeout(()=>{close();route()},900)}catch(e){d.querySelector('#sm').innerHTML='<div class="say2 bad">الكود مو صحيح — تأكدي إنك نسختيه كامل.</div>'}}}
 
+
+/* ---- feedback (GitHub only) ---- */
+const FB_KEY='f300a287-5ccf-4a34-a367-7f327307ebb7',FB_ON=/github\.io$/.test(location.hostname)&&!FB_KEY.startsWith('%%');
+function FEEDBACK(auto){let rate=0;const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="mbox fbox" role="dialog" aria-label="ملاحظات"><button class="mx" aria-label="سكري">✕</button>
+ <h2>👋 ${auto?'أهلاً فيك!':'رأيك يهمني'}</h2><p class="msg">${auto?'سويت هذا الموقع عشان يسهّل مذاكرة SQL. لو عندك ملاحظة أو اقتراح أو لقيت غلط، اكتبه هنا ويوصلني على طول 💜':'عندك ملاحظة أو اقتراح أو لقيت غلط؟ اكتبه هنا ويوصلني على طول.'}</p>
+ <div class="rate" aria-label="تقييم">${['😕','😐','🙂','😀','🤩'].map((e,i)=>`<button data-r="${i+1}" aria-label="${i+1} من 5">${e}</button>`).join('')}</div>
+ <input id="fbn" class="fin" placeholder="اسمك (اختياري)" maxlength="60">
+ <textarea id="fbm" class="fin" placeholder="ملاحظتك…" maxlength="2000"></textarea>
+ <div class="mbar"><button class="btn" id="fbs">أرسل</button><button class="btn g" id="fbx">${auto?'لا شكراً':'إلغاء'}</button></div><div id="fbo"></div></div>`;
+ document.body.appendChild(d);const close=()=>d.remove();d.querySelector('.mx').onclick=close;d.querySelector('#fbx').onclick=close;d.onclick=e=>{if(e.target==d)close()};
+ d.querySelector('.rate').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;d.querySelectorAll('.rate button').forEach(x=>x.classList.toggle('on',x==b))};
+ d.querySelector('#fbs').onclick=async()=>{const msg=d.querySelector('#fbm').value.trim();if(!msg&&!rate){d.querySelector('#fbo').innerHTML='<div class="say2 bad">اكتب ملاحظة أو اختر تقييم.</div>';return}
+  const btn=d.querySelector('#fbs');btn.disabled=true;btn.textContent='يرسل…';
+  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FB_KEY,subject:'ملاحظة جديدة على موقع SQL خطوة خطوة',from_name:'SQL خطوة خطوة','الاسم':d.querySelector('#fbn').value.trim()||'بدون اسم','التقييم':rate?rate+' / 5':'—','الملاحظة':msg||'—','الصفحة':location.hash||'#home'})});
+   const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw 0;d.querySelector('.mbox').innerHTML='<h2>شكراً! 💜</h2><p>وصلتني ملاحظتك.</p><div class="mbar"><button class="btn" id="fbc">تمام</button></div>';d.querySelector('#fbc').onclick=close}
+  catch(e){btn.disabled=false;btn.textContent='أرسل';d.querySelector('#fbo').innerHTML='<div class="say2 bad">ما انرسلت، تأكد من الإنترنت وجرب مرة ثانية.</div>'}}}
+function fbInit(){if(!FB_ON)return;const b=document.createElement('button');b.className='fbfab';b.innerHTML='💬 ملاحظة';b.onclick=()=>FEEDBACK(false);document.body.appendChild(b);
+ if(!LS.get('fb_seen',0)){LS.set('fb_seen',1);setTimeout(()=>{if(!document.querySelector('.modal'))FEEDBACK(true)},4000)}}
+
 /* ---- router ---- */
 function route(){const h=(location.hash||'#home').slice(1).split('/');const v=h[0]||'home';const m=$('#main');
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href').slice(1)==(v=='lesson'?'home':v)));
@@ -1183,7 +1206,7 @@ function PLAY(m){if(!PG){PG=new SQL.Database();PG.exec(SEED)}
  m.querySelectorAll('.chip.ex').forEach(b=>b.onclick=()=>{$('#pt').value=b.textContent;run()})}
 
 /* ---- boot ---- */
-initSqlJs({wasmBinary:Uint8Array.from(atob(WASM_B64),c=>c.charCodeAt(0))}).then(s=>{SQL=s;L=new SQL.Database();L.exec(SEED);route()}).catch(e=>{$('#main').innerHTML='<div class="say2 bad">ما اشتغل محرك SQL: '+esc(e.message)+'</div>'});
+initSqlJs({wasmBinary:Uint8Array.from(atob(WASM_B64),c=>c.charCodeAt(0))}).then(s=>{SQL=s;L=new SQL.Database();L.exec(SEED);route();fbInit()}).catch(e=>{$('#main').innerHTML='<div class="say2 bad">ما اشتغل محرك SQL: '+esc(e.message)+'</div>'});
 </script>
 <img src="https://hits.sh/shortttti.github.io/sql-steps.svg" alt="" width="1" height="1" referrerpolicy="no-referrer" loading="eager" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true">
 </body>
