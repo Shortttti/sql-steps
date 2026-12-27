@@ -1076,7 +1076,7 @@ function FEEDBACK(auto){let rate=0;const d=document.createElement('div');d.class
    const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw 0;d.querySelector('.mbox').innerHTML='<h2>شكراً! 💜</h2><p>وصلتني ملاحظتك.</p><div class="mbar"><button class="btn" id="fbc">تمام</button></div>';d.querySelector('#fbc').onclick=close}
   catch(e){btn.disabled=false;btn.textContent='أرسل';d.querySelector('#fbo').innerHTML='<div class="say2 bad">ما انرسلت، تأكد من الإنترنت وجرب مرة ثانية.</div>'}}}
 function fbInit(){if(!FB_ON)return;const b=document.createElement('button');b.className='fbfab';b.innerHTML='💬 ملاحظة';b.onclick=()=>FEEDBACK(false);document.body.appendChild(b);
- if(!LS.get('fb_seen',0)){LS.set('fb_seen',1);setTimeout(()=>{if(!document.querySelector('.modal'))FEEDBACK(true)},4000)}}
+ if(!LS.get('fb_seen',0)){LS.set('fb_seen',1);setTimeout(()=>{if(!document.querySelector('.modal'))FEEDBACK(true)},400)}}
 
 /* ---- router ---- */
 function route(){const h=(location.hash||'#home').slice(1).split('/');const v=h[0]||'home';const m=$('#main');
